@@ -1,0 +1,24 @@
+import sys, re
+s = open(sys.argv[1], encoding='utf-8').read()
+s = s.replace('<title>SeniorFlow</title>', '<title>SeniorFlow · Demo</title>')
+s = s.replace('content="SeniorFlow - control diario', 'content="Demo de SeniorFlow - control diario')
+banner = '''
+  <!-- Aviso de demo -->
+  <style>
+    #sf-demo-aviso { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 2147483000; display: flex; align-items: center; gap: 10px;
+      padding: 6px 8px 6px 14px; border-radius: 8px; background: rgba(32,32,32,.92); color: #fff; white-space: nowrap; font: 12.5px/1.3 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+      box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+    #sf-demo-aviso b { font-weight: 600; }
+    #sf-demo-aviso button { height: 26px; padding: 0 10px; border: 1px solid rgba(255,255,255,.25); border-radius: 4px; background: rgba(255,255,255,.08); color: #fff; font: inherit; cursor: pointer; }
+    #sf-demo-aviso button:hover { background: rgba(255,255,255,.16); }
+    #sf-demo-aviso .x { border: 0; background: transparent; padding: 0 6px; }
+    @media print { #sf-demo-aviso { display: none; } }
+  </style>
+  <div id="sf-demo-aviso" role="status">
+    <span><b>Demo</b> · usuario <b>demo</b> · contraseña <b>demo</b></span>
+    <button type="button" onclick="if(confirm('Se borran las ventas y cambios de prueba y vuelven los datos de ejemplo.')){if(window.__sfDemoReiniciar){window.__sfDemoReiniciar()}else{localStorage.removeItem('seniorflow-demo-db-v1');location.reload()}}">Reiniciar datos</button>
+    <button type="button" class="x" aria-label="Ocultar" onclick="this.parentNode.remove()">✕</button>
+  </div>
+</body>'''
+s = s.replace('</body>', banner, 1)
+open(sys.argv[2], 'w', encoding='utf-8').write(s)

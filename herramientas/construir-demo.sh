@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Arma la demo a partir del código de SeniorFlow.
+# Uso: bash herramientas/construir-demo.sh /ruta/a/SeniorFlow
+set -euo pipefail
+DEMO="$(cd "$(dirname "$0")/.." && pwd)"
+ORIGEN="${1:-$DEMO/../conexion354-source/seniorflow}"
+ORIGEN="$(cd "$ORIGEN" && pwd)"
+TMP="$DEMO/herramientas/.build"
+rm -rf "$TMP"; mkdir -p "$TMP"
+for f in app.source.jsx select-sf.jsx CompraExcelModal.jsx compra-importacion.js compra-precios.js venta-precios.mjs package.json package-lock.json; do
+  [ -f "$ORIGEN/$f" ] && cp "$ORIGEN/$f" "$TMP/"
+done
+cp "$DEMO/herramientas/company-runtime-config.js" "$DEMO/herramientas/firebase-config.js" "$TMP/"
+(cd "$TMP" && npm ci --silent --no-audit --no-fund >/dev/null 2>&1 || npm install --silent --no-audit --no-fund >/dev/null)
+M="$DEMO/herramientas/mock"
+(cd "$TMP" && npx --yes esbuild@0.28.1 app.source.jsx --bundle --format=esm --target=es2020 --minify \
+  '--define:process.env.NODE_ENV="production"' \
+  --alias:firebase/app="$M/app.js" --alias:firebase/auth="$M/auth.js" \
+  --alias:firebase/firestore="$M/fs.js" --alias:firebase/storage="$M/storage.js" \
+  --outfile="$DEMO/app.js" --log-level=error)
+cp "$ORIGEN/sf-fluent.css" "$ORIGEN/tailwind-sf.css" "$ORIGEN/manifest.json" "$ORIGEN/manifest-movil.json" "$DEMO/"
+mkdir -p "$DEMO/icons" "$DEMO/assets"
+cp "$ORIGEN"/icons/icon-*.png "$DEMO/icons/"; cp "$ORIGEN"/assets/* "$DEMO/assets/"
+[ -f "$ORIGEN/oferta-template-base.jpg" ] && cp "$ORIGEN/oferta-template-base.jpg" "$DEMO/"
+python3 "$DEMO/herramientas/preparar-index.py" "$ORIGEN/index.html" "$DEMO/index.html"
+cp "$DEMO/herramientas/sw-demo.js" "$DEMO/sw.js"
+rm -rf "$TMP"
+echo "Demo armada en $DEMO"
