@@ -19,7 +19,7 @@ banner = '''
     @media print { #sf-demo-aviso { display: none; } }
   </style>
   <div id="sf-demo-aviso" role="status">
-    <span><b>Demo</b> · usuario <b>demo</b> · contraseña <b>demo</b></span>
+    <span><b>Demo</b> · versión __VERSION__ · usuario <b>demo</b> · contraseña <b>demo</b></span>
     <button type="button" onclick="if(confirm('Se borran las ventas y cambios de prueba y vuelven los datos de ejemplo.')){if(window.__sfDemoReiniciar){window.__sfDemoReiniciar()}else{localStorage.removeItem('seniorflow-demo-db-v2');location.reload()}}">Reiniciar datos</button>
     <button type="button" class="x" aria-label="Ocultar" onclick="this.parentNode.remove()">✕</button>
   </div>
@@ -39,7 +39,7 @@ banner = '''
   </script>
 </body>'''
 s = s.replace('</body>', banner, 1)
-s = s.replace('__MARCA__', marca)
+s = s.replace('__MARCA__', marca).replace('__VERSION__', time.strftime('%d/%m %H:%M', time.localtime(time.time() - 3 * 3600)))
 open(sys.argv[2], 'w', encoding='utf-8').write(s)
 import os
 open(os.path.join(os.path.dirname(sys.argv[2]), 'version-demo.txt'), 'w').write(marca + '\n')
