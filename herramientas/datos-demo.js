@@ -157,8 +157,8 @@ export const crearDatosDemo = () => {
     vendedores: { 'demo-vend1': { nombre: 'Lucía Fernández', telefono: '3624778899', comisionPorcentaje: 5, fechaCreacion: ahora.toISOString(), fechaActualizacion: ahora.toISOString() } },
     usuarios: {
       'demo-admin': { username: 'demo', password: 'demo', nombre: 'Administrador demo', rol: 'admin', permisos: {} },
-      'demo-vend': { username: 'vendedor', password: 'vendedor', nombre: 'Vendedor demo', rol: 'vendedor', permisos: {}, sucursalId: 'suc-centro' },
-      'demo-norte': { username: 'norte', password: 'norte', nombre: 'Vendedor Norte', rol: 'vendedor', permisos: {}, sucursalId: 'suc-norte' }
+      'demo-vend': { username: 'vendedor', password: 'vendedor', nombre: 'Vendedor demo', rol: 'vendedor', permisos: {}, puedeVerCaja: true, sucursalId: 'suc-centro' },
+      'demo-norte': { username: 'norte', password: 'norte', nombre: 'Vendedor Norte', rol: 'vendedor', permisos: {}, puedeVerCaja: true, sucursalId: 'suc-norte' }
     },
     sistema: {
       caja: { estado: 'cerrada', fechaApertura: null, efectivoInicial: 0, chequesInicial: 0 },
