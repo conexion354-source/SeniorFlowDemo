@@ -169,6 +169,12 @@ export const crearDatosDemo = () => {
   };
   transferencias['demo-t2'].items.forEach((it) => { productos[it.productoId].cantidad -= it.cantidad; });
   return {
+    promociones: {
+      'demo-pr1': { nombre: 'Sábados bebidas 20 %', tipo: 'porcentaje', valor: 20, alcance: { tipo: 'categoria', productos: [], categoria: 'Bebidas', marca: '' }, desde: '', hasta: '', dias: [6], horaDesde: '08:00', horaHasta: '13:00', sucursales: [], mayoristas: false, activa: true },
+      'demo-pr2': { nombre: 'Lavandina 3x2', tipo: 'nxm', valor: 0, lleva: 3, paga: 2, alcance: { tipo: 'productos', productos: ['demo-p13'], categoria: '', marca: '' }, desde: '', hasta: '', dias: [], horaDesde: '', horaHasta: '', sucursales: [], mayoristas: false, activa: true },
+      'demo-pr3': { nombre: 'Yerba: llevando 6, 10 % off', tipo: 'desde', valor: 10, desdeCantidad: 6, alcance: { tipo: 'productos', productos: ['demo-p1'], categoria: '', marca: '' }, desde: '', hasta: '', dias: [], horaDesde: '', horaHasta: '', sucursales: [], mayoristas: true, activa: true },
+      'demo-pr4': { nombre: 'Coca-Cola a $ 2.990', tipo: 'precio', valor: 2990, alcance: { tipo: 'productos', productos: ['demo-p9'], categoria: '', marca: '' }, desde: '', hasta: '', dias: [1, 2, 3, 4, 5], horaDesde: '', horaHasta: '', sucursales: [], mayoristas: false, activa: true }
+    },
     productos, proveedores, clientes, movimientos, historial_caja: historial, transferencias,
     vendedores: { 'demo-vend1': { nombre: 'Lucía Fernández', telefono: '3624778899', comisionPorcentaje: 5, fechaCreacion: ahora.toISOString(), fechaActualizacion: ahora.toISOString() } },
     usuarios: {
