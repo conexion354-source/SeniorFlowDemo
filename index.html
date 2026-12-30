@@ -450,8 +450,8 @@
     })();
   </script>
   <!-- SeniorFlow fixes 22: recordatorios, logos izquierda, carga historica sin doble impacto -->
-  <link rel="stylesheet" href="./sf-fluent.css?v=sf-fluent-20261222-338-d20261230013924" />
-  <link rel="stylesheet" href="./tailwind-sf.css?v=tw-20261214-196-d20261230013924" onerror="var s=document.createElement('script');s.src='https://cdn.tailwindcss.com';document.head.appendChild(s);" />
+  <link rel="stylesheet" href="./sf-fluent.css?v=sf-fluent-20261222-338-d20261230020119" />
+  <link rel="stylesheet" href="./tailwind-sf.css?v=tw-20261214-196-d20261230020119" onerror="var s=document.createElement('script');s.src='https://cdn.tailwindcss.com';document.head.appendChild(s);" />
 </head>
 <body>
   <div id="root"></div>
@@ -459,7 +459,7 @@
   <!-- SCRIPTS ORIGINALES DE TU APLICACION -->
   <script>
     (function () {
-      const CURRENT_BUILD = 'seniorflow-flyer-gestion-20261222-338-d20261230013924';
+      const CURRENT_BUILD = 'seniorflow-flyer-gestion-20261222-338-d20261230020119';
       window.__SENIORFLOW_BUILD__ = CURRENT_BUILD;
       const BUILD_KEY = 'seniorflow-current-build';
       const isFileProtocol = window.location.protocol === 'file:';
@@ -498,7 +498,7 @@
   </script>
   <script>
     (function () {
-          const APP_BUNDLE = './app.js?v=seniorflow-flyer-gestion-20261222-338-d20261230013924';
+          const APP_BUNDLE = './app.js?v=seniorflow-flyer-gestion-20261222-338-d20261230020119';
       const isFileProtocol = window.location.protocol === 'file:';
 
       if (!isFileProtocol) {
@@ -565,7 +565,7 @@
   <script>
     if (window.location.protocol !== 'file:' && 'serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-              navigator.serviceWorker.register('./sw.js?v=seniorflow-flyer-gestion-20261222-338-d20261230013924').catch((error) => {
+              navigator.serviceWorker.register('./sw.js?v=seniorflow-flyer-gestion-20261222-338-d20261230020119').catch((error) => {
           console.error('SW register error', error);
         });
       });
@@ -574,7 +574,7 @@
   <script>
     (() => {
       if (window.location.protocol === 'file:') return;
-      const BUILD_ACTUAL = window.__SENIORFLOW_BUILD__ || 'seniorflow-flyer-gestion-20261222-338-d20261230013924';
+      const BUILD_ACTUAL = window.__SENIORFLOW_BUILD__ || 'seniorflow-flyer-gestion-20261222-338-d20261230020119';
       const POSPONER_KEY = 'seniorflow-actualizacion-pospuesta-hasta';
       const INTERVALO_CONTROL_MS = 3 * 60 * 1000;
       let aviso = null;
@@ -689,7 +689,7 @@
   <script>
     // Si GitHub Pages o el navegador muestran una versión vieja, salta a la nueva.
     (function () {
-      var actual = 'd20261230013924';
+      var actual = 'd20261230020119';
       fetch('version-demo.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
         var nueva = (t || '').trim();
         if (nueva && nueva !== actual && sessionStorage.getItem('sf-demo-salto') !== nueva) {
