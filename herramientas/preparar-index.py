@@ -20,7 +20,7 @@ banner = '''
   </style>
   <div id="sf-demo-aviso" role="status">
     <span><b>Demo</b> · versión __VERSION__ · usuario <b>demo</b> · contraseña <b>demo</b></span>
-    <button type="button" onclick="if(confirm('Se borran las ventas y cambios de prueba y vuelven los datos de ejemplo.')){if(window.__sfDemoReiniciar){window.__sfDemoReiniciar()}else{localStorage.removeItem('seniorflow-demo-db-v2');location.reload()}}">Reiniciar datos</button>
+    <button type="button" onclick="if(confirm('Se borran las ventas y cambios de prueba y vuelven los datos de ejemplo.')){if(window.__sfDemoReiniciar){window.__sfDemoReiniciar()}else{localStorage.removeItem('seniorflow-demo-db-v3');location.reload()}}">Reiniciar datos</button>
     <button type="button" class="x" aria-label="Ocultar" onclick="this.parentNode.remove()">✕</button>
   </div>
   <!-- Publicación SeniorFlowDemo -->

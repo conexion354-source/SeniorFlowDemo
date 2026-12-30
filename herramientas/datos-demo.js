@@ -42,7 +42,8 @@ const CLIENTES = [
   ['Kiosco El Paso', '3624556677', 'monotributo', '20287654329'],
   ['Constructora Del Litoral SRL', '3624889900', 'responsable_inscripto', '30712345674'],
   ['Martín Sosa', '3624001122', 'consumidor_final', '20334455661'],
-  ['Escuela N° 12', '3624334455', 'exento', '30654321987']
+  ['Escuela N° 12', '3624334455', 'exento', '30654321987'],
+  ['Almacén Don Pedro', '3624667788', 'monotributo', '20251112223']
 ];
 
 
@@ -55,14 +56,18 @@ const crearHistorial = (productos, clientes, apertura, ahora) => {
   const movimientos = {}; const historial = {};
   let nMov = 0; let nRemito = 0; let nFactura = 0;
   const cc = ['demo-c3', 'demo-c4'];
+  const mayoristas = ['demo-c3', 'demo-c4', 'demo-c7'];
+  const precioMayor = (p) => Math.round(p * 0.85 / 10) * 10;
   const nuevoId = () => `demo-m${String(++nMov).padStart(4, '0')}`;
-  const venta = (fecha, metodo, clienteId = '') => {
-    const cant = 1 + Math.floor(azar() * 3);
+  const venta = (fecha, metodo, clienteId = '', mayorista = false) => {
+    const cant = (mayorista ? 2 : 1) + Math.floor(azar() * 3);
     const items = [];
     for (let i = 0; i < cant; i += 1) {
       const id = elegir(ids); const pr = productos[id];
       const cantidad = pr.unidad === 'kg' ? Math.round((0.25 + azar() * 1.5) * 1000) / 1000 : (pr.unidad === 'm' ? 5 + Math.floor(azar() * 20) : 1 + Math.floor(azar() * 3));
-      items.push({ id: `it-${nMov}-${i}`, productoId: id, codigo: pr.codigo, descripcion: pr.descripcion, cantidad, unidad: pr.unidad, precio: pr.precio, descuento: 0, imagen: '', logoMarca: '', marca: pr.marca, iva: '21', esItemServicio: false, componentesServicio: [], precioProductos: 0, manoObraPesos: 0, costoUnitarioComision: pr.costo });
+      const bulto = mayorista && pr.unidadesPorCompra > 1 && azar() < 0.7;
+      const precioU = mayorista ? precioMayor(pr.precio) : pr.precio;
+      items.push({ id: `it-${nMov}-${i}`, productoId: id, codigo: pr.codigo, descripcion: pr.descripcion, cantidad: bulto ? 1 + Math.floor(azar() * 4) : cantidad, unidad: bulto ? pr.unidadCompra : pr.unidad, precio: bulto ? precioU * pr.unidadesPorCompra : precioU, ...(bulto ? { presentacion: { nombre: pr.unidadCompra, unidades: pr.unidadesPorCompra } } : {}), ...(mayorista ? { listaPrecios: 'lst-mayor' } : {}), descuento: 0, imagen: '', logoMarca: '', marca: pr.marca, iva: '21', esItemServicio: false, componentesServicio: [], precioProductos: 0, manoObraPesos: 0, costoUnitarioComision: pr.costo });
     }
     const total = Math.round(items.reduce((a, it) => a + it.precio * it.cantidad, 0));
     const esFactura = false; // Sin ARCA en la demo: el historial son remitos.
@@ -85,16 +90,22 @@ const crearHistorial = (productos, clientes, apertura, ahora) => {
   const hora = (dia, h, m) => { const f = new Date(dia); f.setHours(h, m, Math.floor(azar() * 59), 0); return f; };
   const dias = [];
   for (let d = 14; d >= 1; d -= 1) { const dia = new Date(ahora); dia.setDate(dia.getDate() - d); if (dia.getDay() !== 0) dias.push(dia); }
-  const fondos = { 'suc-centro': 20000, 'suc-norte': 15000 };
+  const fondos = { 'suc-centro': 20000, 'suc-norte': 15000, 'suc-distri': 30000 };
   let iCaja = 0;
-  dias.forEach((dia, iDia) => ['suc-centro', 'suc-norte'].forEach((sucursalId) => {
+  dias.forEach((dia, iDia) => ['suc-centro', 'suc-norte', 'suc-distri'].forEach((sucursalId) => {
     const ap = hora(dia, 8, 30); const ci = hora(dia, 20, 10);
     const delDia = [];
     let fondo = fondos[sucursalId];
-    const nVentas = (sucursalId === 'suc-centro' ? 5 : 3) + Math.floor(azar() * 5);
+    const esDistri = sucursalId === 'suc-distri';
+    const nVentas = (sucursalId === 'suc-centro' ? 5 : 3) + Math.floor(azar() * (esDistri ? 3 : 5));
     for (let i = 0; i < nVentas; i += 1) {
       const r = azar();
       const metodo = r < 0.38 ? 'efectivo' : r < 0.62 ? 'transferencia' : r < 0.75 ? 'tarjeta_debito' : r < 0.88 ? 'tarjeta_credito' : 'cuenta_corriente';
+      if (esDistri) {
+        const metodoD = azar() < 0.6 ? 'cuenta_corriente' : (azar() < 0.5 ? 'transferencia' : 'efectivo');
+        delDia.push(venta(hora(dia, 9 + Math.floor(i * 10 / nVentas), Math.floor(azar() * 59)), metodoD, elegir(mayoristas), true));
+        continue;
+      }
       delDia.push(venta(hora(dia, 9 + Math.floor(i * 10 / nVentas), Math.floor(azar() * 59)), metodo, metodo === 'cuenta_corriente' ? elegir(cc) : ''));
     }
     if (iDia % 3 === 1) { const id = nuevoId(); movimientos[id] = { tipo: 'gasto', monto: elegir([3500, 6200, 12000, 8900]), metodoPago: 'efectivo', categoria: elegir(['Limpieza', 'Librería', 'Viáticos', 'Mantenimiento']), descripcion: elegir(['Artículos de limpieza', 'Resmas de papel', 'Flete', 'Arreglo de persiana']), fecha: hora(dia, 12, 15).toISOString(), usuario: 'Administrador demo' }; delDia.push(movimientos[id]); }
@@ -107,7 +118,7 @@ const crearHistorial = (productos, clientes, apertura, ahora) => {
     const esperado = fondo + entra - sale - retiro;
     const contado = iDia === 4 && sucursalId === 'suc-norte' ? esperado - 500 : esperado;
     delDia.forEach((m) => { m.sucursalId = sucursalId; });
-    historial[`demo-h${++iCaja}`] = { sucursalId, aperturaFecha: ap.toISOString(), cierreFecha: ci.toISOString(), efectivoApertura: fondo, chequesApertura: 0, efectivoEsperado: esperado, efectivoCierre: contado, chequesCierre: 0, diferencia: contado - esperado, resumenTurno: {}, movimientosDetalle: [], usuarioCierre: sucursalId === 'suc-centro' ? 'Vendedor demo' : 'Vendedor Norte' };
+    historial[`demo-h${++iCaja}`] = { sucursalId, aperturaFecha: ap.toISOString(), cierreFecha: ci.toISOString(), efectivoApertura: fondo, chequesApertura: 0, efectivoEsperado: esperado, efectivoCierre: contado, chequesCierre: 0, diferencia: contado - esperado, resumenTurno: {}, movimientosDetalle: [], usuarioCierre: sucursalId === 'suc-centro' ? 'Vendedor demo' : (sucursalId === 'suc-norte' ? 'Vendedor Norte' : 'Distribuidora') };
     fondos[sucursalId] = contado;
   }));
   // Hoy: algunas ventas después de abrir la caja.
@@ -131,10 +142,15 @@ export const crearDatosDemo = () => {
       proveedor, redondeoPrecio: 'ninguno', imagenes: [], fechaActualizacion: ahora.toISOString(), actualizado: ahora.toISOString()
     };
   });
+  const BULTOS = { 'demo-p1': ['Caja', 10], 'demo-p3': ['Bolsa', 10], 'demo-p4': ['Caja', 20], 'demo-p9': ['Pack', 8], 'demo-p11': ['Caja', 24], 'demo-p13': ['Caja', 12], 'demo-p14': ['Caja', 12], 'demo-p24': ['Caja', 10], 'demo-p31': ['Caja', 12] };
+  Object.entries(BULTOS).forEach(([id, [nombre, n]]) => { productos[id].unidadCompra = nombre; productos[id].unidadesPorCompra = n; productos[id].cantidad *= 3; });
   const proveedores = {};
   PROVEEDORES.forEach((nombre, i) => { proveedores[`demo-prov${i + 1}`] = { nombre, whatsapp: `362400${String(1000 + i)}`, cuit: '', direccion: 'Resistencia, Chaco' }; });
   const clientes = {};
-  CLIENTES.forEach(([nombre, whatsapp, condicionFiscal, documento], i) => { clientes[`demo-c${i + 1}`] = { nombre, whatsapp, condicionFiscal, documento, direccion: i ? 'Resistencia, Chaco' : '', saldo: 0, limiteCredito: i === 3 ? 2000000 : 0 }; });
+  CLIENTES.forEach(([nombre, whatsapp, condicionFiscal, documento], i) => { clientes[`demo-c${i + 1}`] = { nombre, whatsapp, condicionFiscal, documento, direccion: i ? 'Resistencia, Chaco' : '', saldo: 0, limiteCuentaCorriente: 0 }; });
+  Object.assign(clientes['demo-c3'], { listaPreciosId: 'lst-mayor', bloquearConVencidos: true, plazoCuentaCorrienteDias: 7, limiteCuentaCorriente: 900000 });
+  Object.assign(clientes['demo-c4'], { listaPreciosId: 'lst-mayor', bloquearConVencidos: true, plazoCuentaCorrienteDias: 30, limiteCuentaCorriente: 3000000 });
+  Object.assign(clientes['demo-c7'], { listaPreciosId: 'lst-mayor', bloquearConVencidos: true, plazoCuentaCorrienteDias: 15, limiteCuentaCorriente: 1500000 });
   const apertura = new Date(ahora); apertura.setHours(8, 30, 0, 0);
   if (apertura > ahora) apertura.setTime(ahora.getTime() - 60 * 60 * 1000);
   const { movimientos, historial, fondos } = crearHistorial(productos, clientes, apertura, ahora);
@@ -158,11 +174,13 @@ export const crearDatosDemo = () => {
     usuarios: {
       'demo-admin': { username: 'demo', password: 'demo', nombre: 'Administrador demo', rol: 'admin', permisos: {} },
       'demo-vend': { username: 'vendedor', password: 'vendedor', nombre: 'Vendedor demo', rol: 'vendedor', permisos: {}, puedeVerCaja: true, sucursalId: 'suc-centro' },
+      'demo-distri': { username: 'distri', password: 'distri', nombre: 'Distribuidora', rol: 'vendedor', permisos: {}, puedeVerCaja: true, sucursalId: 'suc-distri' },
       'demo-norte': { username: 'norte', password: 'norte', nombre: 'Vendedor Norte', rol: 'vendedor', permisos: {}, puedeVerCaja: true, sucursalId: 'suc-norte' }
     },
     sistema: {
       caja: { estado: 'cerrada', fechaApertura: null, efectivoInicial: 0, chequesInicial: 0 },
       'caja_suc-centro': { estado: 'abierta', fechaApertura: apertura.toISOString(), efectivoInicial: fondos['suc-centro'], chequesInicial: 0 },
+      'caja_suc-distri': { estado: 'abierta', fechaApertura: apertura.toISOString(), efectivoInicial: fondos['suc-distri'], chequesInicial: 0 },
       'caja_suc-norte': { estado: 'abierta', fechaApertura: apertura.toISOString(), efectivoInicial: fondos['suc-norte'], chequesInicial: 0 },
       configuracion: {
         nombre: 'TIENDA DEMO', direccion: 'Av. Demo 1234, Resistencia', web: 'www.seniorflow.com.ar', whatsapp: '3624000000', correo: 'demo@seniorflow.com.ar',
@@ -174,12 +192,14 @@ export const crearDatosDemo = () => {
           { id: 'plan-6', tarjeta: 'Visa / Master', tipo: 'credito', plan: '6 cuotas', cuotas: 6, descuentoComercio: 22, color: '#1d4ed8', activo: true }
         ],
         impresionTicket: { activo: false, ancho: '80', porDefecto: 'a4', alGuardar: 'preguntar', pie: 'Gracias por su compra' },
+        listasPrecios: [{ id: 'lst-mayor', nombre: 'Mayorista', porcentaje: -15, redondeo: '10' }],
         sucursales: {
           activo: true,
           lista: [
             { id: 'suc-deposito', nombre: 'Depósito central', direccion: 'Ruta 11 km 1003', tipo: 'deposito', puntoVenta: '' },
             { id: 'suc-centro', nombre: 'Sucursal Centro', direccion: 'Av. Demo 1234', tipo: 'sucursal', puntoVenta: '3' },
-            { id: 'suc-norte', nombre: 'Sucursal Norte', direccion: 'Calle 25 de Mayo 880', tipo: 'sucursal', puntoVenta: '4' }
+            { id: 'suc-norte', nombre: 'Sucursal Norte', direccion: 'Calle 25 de Mayo 880', tipo: 'sucursal', puntoVenta: '4' },
+            { id: 'suc-distri', nombre: 'Distribuidora', direccion: 'Ruta 11 km 1003 (depósito)', tipo: 'sucursal', puntoVenta: '5', stockDe: 'deposito', listaPreciosId: 'lst-mayor' }
           ]
         }
       }

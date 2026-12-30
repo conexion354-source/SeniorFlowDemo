@@ -1,7 +1,7 @@
 // Firestore de la demo: todo vive en el navegador (localStorage).
 // Cada visitante arranca con los datos de ejemplo y puede reiniciarlos.
 import { crearDatosDemo } from '../datos-demo.js';
-const CLAVE = 'seniorflow-demo-db-v2';
+const CLAVE = 'seniorflow-demo-db-v3';
 const cargar = () => {
   try { const t = localStorage.getItem(CLAVE); if (t) return JSON.parse(t); } catch (e) { /* noop */ }
   return crearDatosDemo();
