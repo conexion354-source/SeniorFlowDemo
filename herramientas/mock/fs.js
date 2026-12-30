@@ -3,7 +3,15 @@
 import { crearDatosDemo } from '../datos-demo.js';
 const CLAVE = 'seniorflow-demo-db-v4';
 const cargar = () => {
-  try { const t = localStorage.getItem(CLAVE); if (t) return JSON.parse(t); } catch (e) { /* noop */ }
+  try {
+    const t = localStorage.getItem(CLAVE);
+    if (t) {
+      const d = JSON.parse(t);
+      // Colecciones nuevas de la demo: se suman sin borrar lo que ya probaste.
+      if (!d.pedidos_sucursal) { const base = crearDatosDemo(); d.pedidos_sucursal = base.pedidos_sucursal || {}; }
+      return d;
+    }
+  } catch (e) { /* noop */ }
   return crearDatosDemo();
 };
 const data = cargar();

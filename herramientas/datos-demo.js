@@ -168,6 +168,13 @@ export const crearDatosDemo = () => {
     'demo-t2': { numero: 2, fecha: hoyEnvio.toISOString(), origenId: 'suc-deposito', destinoId: 'suc-centro', items: [itemTr('demo-p11', 24), itemTr('demo-p13', 6), itemTr('demo-p24', 10)], notas: '', estado: 'enviada', usuario: 'Administrador demo' }
   };
   transferencias['demo-t2'].items.forEach((it) => { productos[it.productoId].cantidad -= it.cantidad; });
+  Object.assign(transferencias['demo-t2'], { chofer: 'Juan Gómez', patente: 'AE 482 KD' });
+  const hace = (min) => new Date(ahora.getTime() - min * 60000).toISOString();
+  const itemPed = (id, cantidad) => ({ productoId: id, codigo: productos[id].codigo, descripcion: productos[id].descripcion, unidad: productos[id].unidad, cantidad });
+  const pedidos_sucursal = {
+    'demo-ps1': { numero: 1, fecha: hace(35), sucursalId: 'suc-norte', centralId: 'suc-deposito', items: [itemPed('demo-p1', 10), itemPed('demo-p9', 24), itemPed('demo-p13', 12)], notas: 'Para el fin de semana', estado: 'nuevo', usuario: 'Vendedor Norte', historial: [{ estado: 'nuevo', fecha: hace(35), usuario: 'Vendedor Norte' }] },
+    'demo-ps2': { numero: 2, fecha: hace(180), sucursalId: 'suc-centro', centralId: 'suc-deposito', items: [itemPed('demo-p11', 12), itemPed('demo-p24', 6)], notas: '', estado: 'preparacion', usuario: 'Vendedor demo', historial: [{ estado: 'nuevo', fecha: hace(180), usuario: 'Vendedor demo' }, { estado: 'recibido', fecha: hace(150), usuario: 'Administrador demo' }, { estado: 'preparacion', fecha: hace(120), usuario: 'Administrador demo' }] }
+  };
   return {
     promociones: {
       'demo-pr1': { nombre: 'Sábados bebidas 20 %', tipo: 'porcentaje', valor: 20, alcance: { tipo: 'categoria', productos: [], categoria: 'Bebidas', marca: '' }, desde: '', hasta: '', dias: [6], horaDesde: '08:00', horaHasta: '13:00', sucursales: [], mayoristas: false, activa: true },
@@ -175,7 +182,7 @@ export const crearDatosDemo = () => {
       'demo-pr3': { nombre: 'Yerba: llevando 6, 10 % off', tipo: 'desde', valor: 10, desdeCantidad: 6, alcance: { tipo: 'productos', productos: ['demo-p1'], categoria: '', marca: '' }, desde: '', hasta: '', dias: [], horaDesde: '', horaHasta: '', sucursales: [], mayoristas: true, activa: true },
       'demo-pr4': { nombre: 'Coca-Cola a $ 2.990', tipo: 'precio', valor: 2990, alcance: { tipo: 'productos', productos: ['demo-p9'], categoria: '', marca: '' }, desde: '', hasta: '', dias: [1, 2, 3, 4, 5], horaDesde: '', horaHasta: '', sucursales: [], mayoristas: false, activa: true }
     },
-    productos, proveedores, clientes, movimientos, historial_caja: historial, transferencias,
+    productos, proveedores, clientes, movimientos, historial_caja: historial, transferencias, pedidos_sucursal,
     vendedores: { 'demo-vend1': { nombre: 'Lucía Fernández', telefono: '3624778899', comisionPorcentaje: 5, fechaCreacion: ahora.toISOString(), fechaActualizacion: ahora.toISOString() } },
     usuarios: {
       'demo-admin': { username: 'demo', password: 'demo', nombre: 'Administrador demo', rol: 'admin', permisos: {} },
