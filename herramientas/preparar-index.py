@@ -39,7 +39,7 @@ banner = '''
   </script>
 </body>'''
 s = s.replace('</body>', banner, 1)
-s = s.replace('__MARCA__', marca).replace('__VERSION__', time.strftime('%d/%m %H:%M', time.localtime(time.time() - 3 * 3600)))
+s = s.replace('__MARCA__', marca).replace('__VERSION__', time.strftime('%d/%m %H:%M', time.gmtime(time.time() - 3 * 3600)))
 open(sys.argv[2], 'w', encoding='utf-8').write(s)
 import os
 open(os.path.join(os.path.dirname(sys.argv[2]), 'version-demo.txt'), 'w').write(marca + '\n')
