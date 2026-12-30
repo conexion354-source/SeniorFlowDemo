@@ -24,6 +24,22 @@ banner = '''
     <button type="button" class="x" aria-label="Ocultar" onclick="this.parentNode.remove()">✕</button>
   </div>
   <!-- Publicación SeniorFlowDemo -->
+  <script>
+    // Si GitHub Pages o el navegador muestran una versión vieja, salta a la nueva.
+    (function () {
+      var actual = '__MARCA__';
+      fetch('version-demo.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+        var nueva = (t || '').trim();
+        if (nueva && nueva !== actual && sessionStorage.getItem('sf-demo-salto') !== nueva) {
+          sessionStorage.setItem('sf-demo-salto', nueva);
+          location.replace(location.pathname + '?v=' + nueva);
+        }
+      }).catch(function () {});
+    })();
+  </script>
 </body>'''
 s = s.replace('</body>', banner, 1)
+s = s.replace('__MARCA__', marca)
 open(sys.argv[2], 'w', encoding='utf-8').write(s)
+import os
+open(os.path.join(os.path.dirname(sys.argv[2]), 'version-demo.txt'), 'w').write(marca + '\n')
