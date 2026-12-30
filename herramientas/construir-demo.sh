@@ -13,6 +13,15 @@ RAMA="${2:-modo-sucursales}"
 for f in app.source.jsx select-sf.jsx CompraExcelModal.jsx compra-importacion.js compra-precios.js venta-precios.mjs package.json package-lock.json sf-fluent.css tailwind-sf.css index.html; do
   git -C "$ORIGEN" show "$RAMA:$f" > "$TMP/$f" 2>/dev/null || rm -f "$TMP/$f"
 done
+# En la pantalla de ingreso se ve también la versión de la demo.
+VERSION_DEMO="$(TZ=America/Argentina/Cordoba date '+%d/%m %H:%M')"
+python3 - "$TMP/app.source.jsx" "$VERSION_DEMO" <<'PY'
+import sys
+p, v = sys.argv[1], sys.argv[2]
+s = open(p, encoding='utf-8').read()
+s = s.replace('<small>Versión {ACTUALIZACIONES_SISTEMA[0].version}</small>', '<small>Versión {ACTUALIZACIONES_SISTEMA[0].version} · demo ' + v + '</small>')
+open(p, 'w', encoding='utf-8').write(s)
+PY
 cp "$DEMO/herramientas/company-runtime-config.js" "$DEMO/herramientas/firebase-config.js" "$TMP/"
 (cd "$TMP" && npm ci --silent --no-audit --no-fund >/dev/null 2>&1 || npm install --silent --no-audit --no-fund >/dev/null)
 M="$DEMO/herramientas/mock"
