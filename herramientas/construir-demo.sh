@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 # Arma la demo a partir del código de SeniorFlow.
-# Uso: bash herramientas/construir-demo.sh /ruta/a/SeniorFlow
+# Uso: bash herramientas/construir-demo.sh /ruta/a/SeniorFlow [rama]
+# Toma el código de la rama indicada (por defecto modo-sucursales), sin
+# importar qué rama esté abierta en la carpeta de SeniorFlow.
 set -euo pipefail
 DEMO="$(cd "$(dirname "$0")/.." && pwd)"
 ORIGEN="${1:-$DEMO/../conexion354-source/seniorflow}"
 ORIGEN="$(cd "$ORIGEN" && pwd)"
 TMP="$DEMO/herramientas/.build"
 rm -rf "$TMP"; mkdir -p "$TMP"
-for f in app.source.jsx select-sf.jsx CompraExcelModal.jsx compra-importacion.js compra-precios.js venta-precios.mjs package.json package-lock.json; do
-  [ -f "$ORIGEN/$f" ] && cp "$ORIGEN/$f" "$TMP/"
+RAMA="${2:-modo-sucursales}"
+for f in app.source.jsx select-sf.jsx CompraExcelModal.jsx compra-importacion.js compra-precios.js venta-precios.mjs package.json package-lock.json sf-fluent.css tailwind-sf.css index.html; do
+  git -C "$ORIGEN" show "$RAMA:$f" > "$TMP/$f" 2>/dev/null || rm -f "$TMP/$f"
 done
 cp "$DEMO/herramientas/company-runtime-config.js" "$DEMO/herramientas/firebase-config.js" "$TMP/"
 (cd "$TMP" && npm ci --silent --no-audit --no-fund >/dev/null 2>&1 || npm install --silent --no-audit --no-fund >/dev/null)
@@ -18,11 +21,12 @@ M="$DEMO/herramientas/mock"
   --alias:firebase/app="$M/app.js" --alias:firebase/auth="$M/auth.js" \
   --alias:firebase/firestore="$M/fs.js" --alias:firebase/storage="$M/storage.js" \
   --outfile="$DEMO/app.js" --log-level=error)
-cp "$ORIGEN/sf-fluent.css" "$ORIGEN/tailwind-sf.css" "$ORIGEN/manifest.json" "$ORIGEN/manifest-movil.json" "$DEMO/"
+cp "$TMP/sf-fluent.css" "$TMP/tailwind-sf.css" "$DEMO/"
+cp "$ORIGEN/manifest.json" "$ORIGEN/manifest-movil.json" "$DEMO/"
 mkdir -p "$DEMO/icons" "$DEMO/assets"
 cp "$ORIGEN"/icons/icon-*.png "$DEMO/icons/"; cp "$ORIGEN"/assets/* "$DEMO/assets/"
 [ -f "$ORIGEN/oferta-template-base.jpg" ] && cp "$ORIGEN/oferta-template-base.jpg" "$DEMO/"
-python3 "$DEMO/herramientas/preparar-index.py" "$ORIGEN/index.html" "$DEMO/index.html"
+python3 "$DEMO/herramientas/preparar-index.py" "$TMP/index.html" "$DEMO/index.html"
 cp "$DEMO/herramientas/sw-demo.js" "$DEMO/sw.js"
 rm -rf "$TMP"
-echo "Demo armada en $DEMO"
+echo "Demo armada en $DEMO (rama $RAMA)"
