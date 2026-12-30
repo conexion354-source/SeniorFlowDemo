@@ -17,6 +17,7 @@ banner = '''
     #sf-demo-aviso button:hover { background: rgba(255,255,255,.16); }
     #sf-demo-aviso .x { border: 0; background: transparent; padding: 0 6px; }
     @media print { #sf-demo-aviso { display: none; } }
+    @media (max-width: 700px) { #sf-demo-aviso { top: 4px; bottom: auto; padding: 3px 4px 3px 10px; font-size: 11px; gap: 6px; max-width: calc(100vw - 16px); } #sf-demo-aviso button { height: 22px; padding: 0 7px; } #sf-demo-aviso .x { padding: 0 4px; } }
   </style>
   <div id="sf-demo-aviso" role="status">
     <span><b>Demo</b> · versión __VERSION__ · usuario <b>demo</b> · contraseña <b>demo</b></span>
