@@ -1,5 +1,9 @@
 import sys, re
 s = open(sys.argv[1], encoding='utf-8').read()
+# Cada armado de la demo lleva su propia marca, así el navegador baja siempre la última.
+import time
+marca = time.strftime('d%Y%m%d%H%M%S')
+s = re.sub(r'(20\d{6}-\d{3})', lambda m: m.group(1) + '-' + marca, s)
 s = s.replace('<title>SeniorFlow</title>', '<title>SeniorFlow · Demo</title>')
 s = s.replace('content="SeniorFlow - control diario', 'content="Demo de SeniorFlow - control diario')
 banner = '''
