@@ -1,6 +1,31 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+  <script>
+    // La demo comparte dirección con el sistema real (conexion354-source.github.io).
+    // Esto la aísla: no toca la memoria, la caché ni la app instalada del sistema real.
+    (function () {
+      var PREFIJO = 'sfdemo:';
+      var base = new URL('./', location.href).href;
+      try {
+        var P = Storage.prototype, g = P.getItem, st = P.setItem, rm = P.removeItem;
+        var k = function (self, c) { c = String(c); return (self === window.localStorage && c.indexOf('seniorflow-demo') !== 0 && c.indexOf(PREFIJO) !== 0) ? PREFIJO + c : c; };
+        P.getItem = function (c) { return g.call(this, k(this, c)); };
+        P.setItem = function (c, v) { return st.call(this, k(this, c), v); };
+        P.removeItem = function (c) { return rm.call(this, k(this, c)); };
+      } catch (e) { /* noop */ }
+      try {
+        if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+          var gr = navigator.serviceWorker.getRegistrations.bind(navigator.serviceWorker);
+          navigator.serviceWorker.getRegistrations = function () { return gr().then(function (l) { return l.filter(function (r) { return String(r.scope).indexOf(base) === 0; }); }); };
+        }
+        if (window.caches) {
+          var ck = caches.keys.bind(caches);
+          caches.keys = function () { return ck().then(function (l) { return l.filter(function (n) { return n.indexOf('sfdemo-') === 0; }); }); };
+        }
+      } catch (e) { /* noop */ }
+    })();
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
@@ -450,8 +475,8 @@
     })();
   </script>
   <!-- SeniorFlow fixes 22: recordatorios, logos izquierda, carga historica sin doble impacto -->
-  <link rel="stylesheet" href="./sf-fluent.css?v=sf-fluent-20261222-339-d20261230165103" />
-  <link rel="stylesheet" href="./tailwind-sf.css?v=tw-20261214-196-d20261230165103" onerror="var s=document.createElement('script');s.src='https://cdn.tailwindcss.com';document.head.appendChild(s);" />
+  <link rel="stylesheet" href="./sf-fluent.css?v=sf-fluent-20261222-339-d20261231113029" />
+  <link rel="stylesheet" href="./tailwind-sf.css?v=tw-20261214-196-d20261231113029" onerror="var s=document.createElement('script');s.src='https://cdn.tailwindcss.com';document.head.appendChild(s);" />
 </head>
 <body>
   <div id="root"></div>
@@ -459,7 +484,7 @@
   <!-- SCRIPTS ORIGINALES DE TU APLICACION -->
   <script>
     (function () {
-      const CURRENT_BUILD = 'seniorflow-flyer-gestion-20261222-339-d20261230165103';
+      const CURRENT_BUILD = 'seniorflow-flyer-gestion-20261222-339-d20261231113029';
       window.__SENIORFLOW_BUILD__ = CURRENT_BUILD;
       const BUILD_KEY = 'seniorflow-current-build';
       const isFileProtocol = window.location.protocol === 'file:';
@@ -498,7 +523,7 @@
   </script>
   <script>
     (function () {
-          const APP_BUNDLE = './app.js?v=seniorflow-flyer-gestion-20261222-339-d20261230165103';
+          const APP_BUNDLE = './app.js?v=seniorflow-flyer-gestion-20261222-339-d20261231113029';
       const isFileProtocol = window.location.protocol === 'file:';
 
       if (!isFileProtocol) {
@@ -565,7 +590,7 @@
   <script>
     if (window.location.protocol !== 'file:' && 'serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-              navigator.serviceWorker.register('./sw.js?v=seniorflow-flyer-gestion-20261222-339-d20261230165103').catch((error) => {
+              navigator.serviceWorker.register('./sw.js?v=seniorflow-flyer-gestion-20261222-339-d20261231113029').catch((error) => {
           console.error('SW register error', error);
         });
       });
@@ -574,7 +599,7 @@
   <script>
     (() => {
       if (window.location.protocol === 'file:') return;
-      const BUILD_ACTUAL = window.__SENIORFLOW_BUILD__ || 'seniorflow-flyer-gestion-20261222-339-d20261230165103';
+      const BUILD_ACTUAL = window.__SENIORFLOW_BUILD__ || 'seniorflow-flyer-gestion-20261222-339-d20261231113029';
       const POSPONER_KEY = 'seniorflow-actualizacion-pospuesta-hasta';
       const INTERVALO_CONTROL_MS = 3 * 60 * 1000;
       let aviso = null;
@@ -682,7 +707,7 @@
     @media (max-width: 700px) { #sf-demo-aviso { top: 4px; bottom: auto; padding: 3px 4px 3px 10px; font-size: 11px; gap: 6px; max-width: calc(100vw - 16px); } #sf-demo-aviso button { height: 22px; padding: 0 7px; } #sf-demo-aviso .x { padding: 0 4px; } }
   </style>
   <div id="sf-demo-aviso" role="status">
-    <span><b>Demo</b> · versión 30/12 16:51 · usuario <b>demo</b> · contraseña <b>demo</b></span>
+    <span><b>Demo</b> · versión 31/12 11:30 · usuario <b>demo</b> · contraseña <b>demo</b></span>
     <button type="button" onclick="if(confirm('Se borran las ventas y cambios de prueba y vuelven los datos de ejemplo.')){if(window.__sfDemoReiniciar){window.__sfDemoReiniciar()}else{localStorage.removeItem('seniorflow-demo-db-v4');location.reload()}}">Reiniciar datos</button>
     <button type="button" class="x" aria-label="Ocultar" onclick="this.parentNode.remove()">✕</button>
   </div>
@@ -690,7 +715,7 @@
   <script>
     // Si GitHub Pages o el navegador muestran una versión vieja, salta a la nueva.
     (function () {
-      var actual = 'd20261230165103';
+      var actual = 'd20261231113029';
       fetch('version-demo.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
         var nueva = (t || '').trim();
         if (nueva && nueva !== actual && sessionStorage.getItem('sf-demo-salto') !== nueva) {

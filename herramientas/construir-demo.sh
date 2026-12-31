@@ -32,6 +32,18 @@ M="$DEMO/herramientas/mock"
   --outfile="$DEMO/app.js" --log-level=error)
 cp "$TMP/sf-fluent.css" "$TMP/tailwind-sf.css" "$DEMO/"
 cp "$ORIGEN/manifest.json" "$ORIGEN/manifest-movil.json" "$DEMO/"
+# Nombre e identidad propios: así no se confunde con la app instalada del sistema real.
+python3 - "$DEMO/manifest.json" "$DEMO/manifest-movil.json" <<'PY'
+import json, sys
+for ruta in sys.argv[1:]:
+    m = json.load(open(ruta, encoding='utf-8'))
+    m['id'] = './?demo=1'
+    m['name'] = 'SeniorFlow Demo'
+    m['short_name'] = 'SF Demo'
+    m['description'] = 'Demo de SeniorFlow (datos de prueba)'
+    m.pop('shortcuts', None)
+    json.dump(m, open(ruta, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+PY
 mkdir -p "$DEMO/icons" "$DEMO/assets"
 cp "$ORIGEN"/icons/icon-*.png "$DEMO/icons/"; cp "$ORIGEN"/assets/* "$DEMO/assets/"
 [ -f "$ORIGEN/oferta-template-base.jpg" ] && cp "$ORIGEN/oferta-template-base.jpg" "$DEMO/"

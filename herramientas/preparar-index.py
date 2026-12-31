@@ -6,6 +6,33 @@ marca = time.strftime('d%Y%m%d%H%M%S')
 s = re.sub(r'(20\d{6}-\d{3})', lambda m: m.group(1) + '-' + marca, s)
 s = s.replace('<title>SeniorFlow</title>', '<title>SeniorFlow · Demo</title>')
 s = s.replace('content="SeniorFlow - control diario', 'content="Demo de SeniorFlow - control diario')
+aislar = """<head>
+  <script>
+    // La demo comparte dirección con el sistema real (conexion354-source.github.io).
+    // Esto la aísla: no toca la memoria, la caché ni la app instalada del sistema real.
+    (function () {
+      var PREFIJO = 'sfdemo:';
+      var base = new URL('./', location.href).href;
+      try {
+        var P = Storage.prototype, g = P.getItem, st = P.setItem, rm = P.removeItem;
+        var k = function (self, c) { c = String(c); return (self === window.localStorage && c.indexOf('seniorflow-demo') !== 0 && c.indexOf(PREFIJO) !== 0) ? PREFIJO + c : c; };
+        P.getItem = function (c) { return g.call(this, k(this, c)); };
+        P.setItem = function (c, v) { return st.call(this, k(this, c), v); };
+        P.removeItem = function (c) { return rm.call(this, k(this, c)); };
+      } catch (e) { /* noop */ }
+      try {
+        if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+          var gr = navigator.serviceWorker.getRegistrations.bind(navigator.serviceWorker);
+          navigator.serviceWorker.getRegistrations = function () { return gr().then(function (l) { return l.filter(function (r) { return String(r.scope).indexOf(base) === 0; }); }); };
+        }
+        if (window.caches) {
+          var ck = caches.keys.bind(caches);
+          caches.keys = function () { return ck().then(function (l) { return l.filter(function (n) { return n.indexOf('sfdemo-') === 0; }); }); };
+        }
+      } catch (e) { /* noop */ }
+    })();
+  </script>"""
+s = s.replace('<head>', aislar, 1)
 banner = '''
   <!-- Aviso de demo -->
   <style>

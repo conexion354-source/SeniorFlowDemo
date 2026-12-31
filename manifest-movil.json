@@ -1,8 +1,8 @@
 {
-  "id": "./index.html?app=movil",
-  "name": "SeniorFlow",
-  "short_name": "SeniorFlow",
-  "description": "Precios, stock, clientes y comprobantes en el celular",
+  "id": "./?demo=1",
+  "name": "SeniorFlow Demo",
+  "short_name": "SF Demo",
+  "description": "Demo de SeniorFlow (datos de prueba)",
   "lang": "es-AR",
   "start_url": "./index.html?app=movil",
   "scope": "./",
